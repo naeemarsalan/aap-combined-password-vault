@@ -1,0 +1,4 @@
+ansible.cfg
+.vault-token
+*.kubeconfig
+context/

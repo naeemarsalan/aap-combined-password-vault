@@ -1,0 +1,16 @@
+---
+# NEGATIVE TEST ONLY. Shows why the legacy term-string lookup must not be used:
+# 'field=' is not an option of community.hashi_vault.hashi_vault, so it is ignored
+# and the lookup returns the whole secret as a dict. Do not copy this pattern.
+- name: Show what the legacy lookup returns (lab values only)
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Legacy lookup result type
+      ansible.builtin.debug:
+        msg: >-
+          {{ (lookup('community.hashi_vault.hashi_vault',
+               'secret=' ~ lookup('env', 'VAULT_ENGINE_MOUNT_POINT') ~ '/data/' ~ lookup('env', 'VAULT_SECRET_PATH')
+               ~ ' field=' ~ lookup('env', 'VAULT_SECRET_KEY')
+               ~ ' url=' ~ lookup('env', 'VAULT_ADDR')
+               ~ ' token=' ~ lookup('env', 'VAULT_TOKEN'))) | type_debug }}

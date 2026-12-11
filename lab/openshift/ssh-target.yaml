@@ -1,0 +1,72 @@
+# Password-auth SSH target used for the AAP validation. Lab values only.
+# Needs: oc adm policy add-scc-to-user anyuid -z ssh-target -n aap-2fa-test
+---
+apiVersion: v1
+data:
+  10-python.sh: '#!/bin/sh
+
+    apk add --no-cache python3
+
+    '
+kind: ConfigMap
+metadata:
+  name: ssh-target-init
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ssh-target-user
+stringData:
+  USER_NAME: svc_ansible
+  USER_PASSWORD: MyPassword123!Secure456
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssh-target
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssh-target
+  template:
+    metadata:
+      labels:
+        app: ssh-target
+    spec:
+      containers:
+      - env:
+        - name: PASSWORD_ACCESS
+          value: 'true'
+        - name: PUID
+          value: '1000'
+        - name: PGID
+          value: '1000'
+        envFrom:
+        - secretRef:
+            name: ssh-target-user
+        image: lscr.io/linuxserver/openssh-server:latest
+        name: sshd
+        ports:
+        - containerPort: 2222
+          protocol: TCP
+        volumeMounts:
+        - mountPath: /custom-cont-init.d
+          name: init
+      serviceAccountName: ssh-target
+      volumes:
+      - configMap:
+          defaultMode: 493
+          name: ssh-target-init
+        name: init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssh-target
+spec:
+  selector:
+    app: ssh-target
+  ports:
+  - port: 2222
+    targetPort: 2222

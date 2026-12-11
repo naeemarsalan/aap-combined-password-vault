@@ -1,0 +1,17 @@
+---
+# Use with an inventory that carries the Option A or Option B variables.
+- name: Authenticate using combined password (inventory variables)
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Test SSH connectivity
+      ansible.builtin.ping:
+
+    - name: Show which user we logged in as
+      ansible.builtin.command: whoami
+      register: login_user
+      changed_when: false
+
+    - name: Report login user
+      ansible.builtin.debug:
+        msg: "Logged in as {{ login_user.stdout }}"

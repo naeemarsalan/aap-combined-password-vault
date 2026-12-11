@@ -1,0 +1,12 @@
+# Paste into the AAP inventory variables (Option A - certified hashicorp.vault)
+ansible_user: "{{ lookup('env', 'COMBINED_USERNAME') }}"
+
+combined_password1: "{{ lookup('env', 'PASSWORD1') }}"
+
+combined_password2: >-
+  {{ lookup(
+    'hashicorp.vault.kv2_secret_get',
+    secret=lookup('env', 'VAULT_SECRET_PATH')
+  ).data[lookup('env', 'VAULT_SECRET_KEY')] }}
+
+ansible_password: "{{ combined_password1 ~ combined_password2 }}"
