@@ -3,6 +3,8 @@ version: 3
 images:
   base_image:
     name: registry.redhat.io/ansible-automation-platform-24/ee-minimal-rhel8:latest
+options:
+  package_manager_path: /usr/bin/microdnf   # ee-minimal images ship microdnf, not dnf
 dependencies:
   galaxy:
     collections:
