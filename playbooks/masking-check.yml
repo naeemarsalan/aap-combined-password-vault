@@ -1,0 +1,14 @@
+---
+# NEGATIVE TEST ONLY (lab values). Shows what AAP does and does not hide in job output.
+- name: Check secret masking in job output
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Print PASSWORD1 (a secret credential field) without no_log
+      ansible.builtin.debug:
+        msg: "PASSWORD1={{ lookup('env', 'PASSWORD1') }}"
+
+    - name: Same value with no_log
+      ansible.builtin.debug:
+        msg: "PASSWORD1={{ lookup('env', 'PASSWORD1') }}"
+      no_log: true
